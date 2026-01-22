@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Login | AgriLearn & Buy</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f0f9f0, #e0f0e0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .navbar {
+            background-color: #4CAF50;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .navbar span {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .form-container {
+            max-width: 450px;
+            width: 90%;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            animation: fadeIn 0.5s ease-in-out;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, #4CAF50, #45a049);
+        }
+        h1 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .form-container input {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .form-container input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.3);
+        }
+        .form-container button {
+            background: linear-gradient(to right, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin: 15px 0;
+        }
+        .form-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .form-container p {
+            color: #555;
+            margin: 12px 0;
+            font-size: 0.95rem;
+        }
+        .form-container .error {
+            color: #e74c3c;
+            font-weight: 500;
+        }
+        .form-container .success {
+            color: #2ecc71;
+            font-weight: 500;
+        }
+        .toggle-link {
+            color: #4CAF50;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        .toggle-link:hover {
+            color: #45a049;
+            text-decoration: underline;
+        }
+        @media (max-width: 600px) {
+            .form-container {
+                padding: 20px;
+                width: 95%;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .navbar span {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span>AgriLearn & Buy</span>
+    </nav>
+
+    <div class="form-container" id="login-form">
+        <h1 id="title">🔐 Login</h1>
+        <h2 id="login-title">Login</h2>
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button onclick="submitLogin()">Login</button>
+        <p id="login-message"></p>
+        <p><span class="toggle-link" onclick="toggleForm()">Don't have an account? Register</span></p>
+    </div>
+    <div class="form-container" id="register-form" style="display: none;">
+        <h1 id="title">🔐 Register</h1>
+        <h2 id="register-title">Register</h2>
+        <input type="text" id="reg-username" placeholder="Username" required>
+        <input type="password" id="reg-password" placeholder="Password" required>
+        <button onclick="submitRegister()">Register</button>
+        <p id="register-message"></p>
+        <p><span class="toggle-link" onclick="toggleForm()">Already have an account? Login</span></p>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const selectedLanguage = urlParams.get('lang') || 'en-IN';
+    
+        const translations = {
+            'en-IN': {
+                title: '🔐 Login',
+                loginTitle: 'Login',
+                registerTitle: 'Register',
+                usernamePlaceholder: 'Username',
+                passwordPlaceholder: 'Password',
+                loginButton: 'Login',
+                registerButton: 'Register',
+                loginInstructions: 'Welcome to the login page. Enter your username and password to log in or register a new account.',
+                registerPrompt: "Don't have an account? Register",
+                loginPrompt: 'Already have an account? Login',
+                loginSuccess: 'Login successful! Redirecting...',
+                loginFailed: 'Invalid username or password.',
+                registerSuccess: 'Registration successful! Please log in.',
+                registerFailed: 'Username already exists.',
+                serverError: 'Server error. Please try again later.'
+            },
+            'te-IN': {
+                title: '🔐 లాగిన్',
+                loginTitle: 'లాగిన్',
+                registerTitle: 'నమోదు',
+                usernamePlaceholder: 'వినియోగదారు పేరు',
+                passwordPlaceholder: 'పాస్‌వర్డ్',
+                loginButton: 'లాగిన్',
+                registerButton: 'నమోదు',
+                loginInstructions: 'లాగిన్ పేజీకి స్వాగతం. లాగిన్ చేయడానికి మీ వినియోగదారు పేరు మరియు పాస్‌వర్డ్‌ను నమోదు చేయండి లేదా కొత్త ఖాతాను నమోదు చేయండి.',
+                registerPrompt: 'ఖాతా లేదా? నమోదు చేయండి',
+                loginPrompt: 'ఇప్పటికే ఖాతా ఉందా? లాగిన్ చేయండి',
+                loginSuccess: 'లాగిన్ విజయవంతం! రీడైరెక్ట్ చేస్తోంది...',
+                loginFailed: 'చెల్లని వినియోగదారు పేరు లేదా పాస్‌వర్డ్.',
+                registerSuccess: 'నమోదు విజయవంతం! దయచేసి లాగిన్ చేయండి.',
+                registerFailed: 'వినియోగదారు పేరు ఇప్పటికే ఉంది.',
+                serverError: 'సర్వర్ లోపం. దయచేసి మళ్లీ ప్రయత్నించండి.'
+            }
+        };
+    
+        function applyTranslations() {
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            document.getElementById('title').innerText = text.title;
+            document.getElementById('login-title').innerText = text.loginTitle;
+            document.getElementById('register-title').innerText = text.registerTitle;
+            document.getElementById('username').placeholder = text.usernamePlaceholder;
+            document.getElementById('password').placeholder = text.passwordPlaceholder;
+            document.getElementById('reg-username').placeholder = text.usernamePlaceholder;
+            document.getElementById('reg-password').placeholder = text.passwordPlaceholder;
+            document.getElementById('login-form').querySelector('button').innerText = text.loginButton;
+            document.getElementById('register-form').querySelector('button').innerText = text.registerButton;
+            document.getElementById('login-form').querySelector('.toggle-link').innerText = text.registerPrompt;
+            document.getElementById('register-form').querySelector('.toggle-link').innerText = text.loginPrompt;
+        }
+    
+        function speakInstructions() {
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const utterance = new SpeechSynthesisUtterance(text.loginInstructions);
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+    
+        function stopVoiceOver() {
+            window.speechSynthesis.cancel();
+        }
+    
+        function toggleForm() {
+            stopVoiceOver();
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            loginForm.style.display = loginForm.style.display === 'none' ? 'block' : 'none';
+            registerForm.style.display = registerForm.style.display === 'none' ? 'block' : 'none';
+            document.getElementById('title').innerText = translations[selectedLanguage][loginForm.style.display === 'block' ? 'title' : 'registerTitle'];
+            speakInstructions();
+        }
+    
+        async function submitLogin() {
+            stopVoiceOver();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const messageEl = document.getElementById('login-message');
+            const text = translations[selectedLanguage];
+    
+            console.log('[Login] Starting login for:', username); // Debug log
+            console.log('[Login] Return param:', urlParams.get('return')); // Debug log
+    
+            try {
+                const response = await fetch('http://localhost:3000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+                console.log('[Login] Server response:', result); // Debug log
+    
+                if (response.ok && result.session_token) {
+                    messageEl.className = 'success';
+                    messageEl.innerText = text.loginSuccess;
+                    const utterance = new SpeechSynthesisUtterance(text.loginSuccess);
+                    utterance.lang = selectedLanguage;
+                    window.speechSynthesis.speak(utterance);
+    
+                    // Store session token
+                    localStorage.setItem('session_token', result.session_token);
+                    console.log('[Login] Session token stored:', result.session_token); // Debug log
+    
+                    // Get return URL with fallback
+                    let returnUrl = urlParams.get('return') ? decodeURIComponent(urlParams.get('return')) : 'cart.html';
+                    console.log('[Login] Parsed return URL:', returnUrl); // Debug log
+    
+                    // Validate return URL
+                    if (!returnUrl.endsWith('.html') || returnUrl.includes('login.html')) {
+                        returnUrl = 'cart.html';
+                    }
+                    console.log('[Login] Final redirect URL:', returnUrl); // Debug log
+    
+                    // Redirect immediately
+                    window.location.href = `${returnUrl}?lang=${selectedLanguage}&t=${Date.now()}`;
+                    console.log('[Login] Redirect initiated to:', returnUrl); // Debug log
+                } else {
+                    messageEl.className = 'error';
+                    messageEl.innerText = text.loginFailed;
+                    const utterance = new SpeechSynthesisUtterance(text.loginFailed);
+                    utterance.lang = selectedLanguage;
+                    window.speechSynthesis.speak(utterance);
+                    console.log('[Login] Login failed:', result.message); // Debug log
+                }
+            } catch (error) {
+                console.error('[Login] Error:', error); // Debug log
+                messageEl.className = 'error';
+                messageEl.innerText = text.serverError;
+                const utterance = new SpeechSynthesisUtterance(text.serverError);
+                utterance.lang = selectedLanguage;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+    
+        async function submitRegister() {
+            stopVoiceOver();
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            const messageEl = document.getElementById('register-message');
+            const text = translations[selectedLanguage];
+    
+            console.log('[Register] Starting registration for:', username); // Debug log
+    
+            try {
+                const response = await fetch('http://localhost:3000/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+                console.log('[Register] Server response:', result); // Debug log
+    
+                if (response.ok) {
+                    messageEl.className = 'success';
+                    messageEl.innerText = text.registerSuccess;
+                    const utterance = new SpeechSynthesisUtterance(text.registerSuccess);
+                    utterance.lang = selectedLanguage;
+                    window.speechSynthesis.speak(utterance);
+                    toggleForm();
+                } else {
+                    messageEl.className = 'error';
+                    messageEl.innerText = text.registerFailed;
+                    const utterance = new SpeechSynthesisUtterance(text.registerFailed);
+                    utterance.lang = selectedLanguage;
+                    window.speechSynthesis.speak(utterance);
+                }
+            } catch (error) {
+                console.error('[Register] Error:', error); // Debug log
+                messageEl.className = 'error';
+                messageEl.innerText = text.serverError;
+                const utterance = new SpeechSynthesisUtterance(text.serverError);
+                utterance.lang = selectedLanguage;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+    
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTranslations();
+            speakInstructions();
+            console.log('[Login] Page loaded, return param:', urlParams.get('return')); // Debug log
+        });
+    
+        window.addEventListener('beforeunload', stopVoiceOver);
+    </script>

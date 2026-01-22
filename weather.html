@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Weather Forecast | AgriLearn & Buy</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f0f9f0, #e0f0e0);
+            text-align: center;
+            overflow-x: hidden;
+        }
+        .navbar {
+            background-color: #4CAF50;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .navbar span {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .cart-button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            visibility: visible !important;
+        }
+        .cart-button:hover
+
+        .cart-button:hover {
+    transform: scale(1.1);
+}
+
+        
+        .menu-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background-color: #4CAF50;
+            color: white;
+            z-index: 999;
+            padding: 1rem;
+            padding-top: 60px;
+            overflow-y: auto;
+        }
+        .nav-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.5rem;
+            text-decoration: none;
+        }
+        .nav-btn:hover {
+            background-color: #45a049;
+        }
+        .content-container {
+            margin-left: 270px;
+            padding: 20px;
+            padding-top: 80px;
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        #map {
+            height: 500px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .error-message {
+            color: #d32f2f;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+        .loading-message {
+            color: #4CAF50;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .weather-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: left;
+            cursor: pointer;
+        }
+        .weather-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .weather-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid #eee;
+        }
+        .weather-info {
+            padding: 15px;
+        }
+        .weather-info h3 {
+            margin: 0 0 10px;
+            font-size: 1.2rem;
+            color: #333;
+        }
+        .weather-info p {
+            margin: 0 0 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .weather-details {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+            padding: 20px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .weather-details.open {
+            transform: translateX(0);
+        }
+        .weather-details img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .weather-details h2 {
+            margin: 0 0 10px;
+            color: #333;
+        }
+        .weather-details p {
+            margin: 10px 0;
+            color: #555;
+        }
+        .weather-details button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .weather-details button:hover {
+            background: #45a049;
+        }
+        @media (max-width: 600px) {
+            .menu-container {
+                width: 200px;
+            }
+            .content-container {
+                margin-left: 220px;
+                padding: 10px;
+            }
+            .weather-grid {
+                grid-template-columns: 1fr;
+                padding: 0 10px;
+            }
+            .weather-card img {
+                height: 150px;
+            }
+            .weather-details {
+                width: 100%;
+            }
+            #map {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span>AgriLearn & Buy</span>
+        <button class="cart-button" onclick="viewCart()">🛒</button>
+    </nav>
+
+    <div class="menu-container">
+        <nav class="space-y-4">
+            <a href="#" class="nav-btn" onclick="goToPage('products')">🛒 View Products</a>
+            <a href="#" class="nav-btn" onclick="goToPage('schemes')">📑 Government Schemes</a>
+            <a href="#" class="nav-btn" onclick="goToPage('weather')">🌦️ Weather Forecast</a>
+            <a href="#" class="nav-btn" onclick="goToPage('soil')">🪨 Soil Types</a>
+            <a href="#" class="nav-btn" onclick="goToPage('tips')">💡 Agriculture Tips</a>
+            <a href="#" class="nav-btn" onclick="goToPage('cart')">🛍️ Cart</a>
+            <a href="#" class="nav-btn" onclick="goToPage('contact')">📞 Contact</a>
+        </nav>
+    </div>
+
+    <div class="content-container">
+        <h1 id="title">🌦️ Weather Forecast</h1>
+        <div id="map"></div>
+        <div id="error-message" class="error-message"></div>
+        <div id="loading-message" class="loading-message">Loading weather data...</div>
+        <div class="weather-grid" id="weather-grid">
+            <!-- Weather cards will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <div class="weather-details">
+        <button id="close-details-button" onclick="closeWeatherDetails()"></button>
+        <div id="weather-details-content"></div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const selectedLanguage = urlParams.get('lang') || 'en-IN';
+
+        const translations = {
+            'en-IN': {
+                title: '🌦️ Weather Forecast for {city}',
+                unknownLocation: 'Unknown Location',
+                productsButton: '🛒 View Products',
+                schemesButton: '📑 Government Schemes',
+                weatherButton: '🌦️ Weather Forecast',
+                soilButton: '🪨 Soil Types',
+                tipsButton: '💡 Agriculture Tips',
+                cartButton: '🛍️ Cart',
+                contactButton: '📞 Contact',
+                viewCart: 'View your cart',
+                instructions: 'View your live location on the map below. Browse weather forecasts for {city}. Click a forecast to view details in a sidebar.',
+                errorGeolocation: 'Unable to access your location. Please allow location access or check your browser settings. Showing sample data for Unknown Location.',
+                errorWeather: 'Unable to fetch weather data. Please check your API key or internet connection. Showing sample data for Unknown Location.',
+                errorMap: 'Unable to load the map. Please check your Google Maps API key or internet connection.',
+                loading: 'Loading weather data...',
+                conditionLabel: 'Condition',
+                detailsLabel: 'Details',
+                closeButton: 'Close'
+            },
+            'te-IN': {
+                title: '🌦️ {city} కోసం వాతావరణ అంచనా',
+                unknownLocation: 'తెలియని స్థానం',
+                productsButton: '🛒 ఉత్పత్తులు చూడండి',
+                schemesButton: '📑 ప్రభుత్వ పథకాలు',
+                weatherButton: '🌦️ వాతావరణ అంచనా',
+                soilButton: '🪨 మట్టీ రకాలు',
+                tipsButton: '💡 వ్యవసాయ సూచనలు',
+                cartButton: '🛍️ కార్ట్',
+                contactButton: '📞 సంప్రదించండి',
+                viewCart: 'మీ కార్ట్‌ను చూడండి',
+                instructions: 'క్రింది మ్యాప్‌లో మీ ప్రత్యక్ష స్థానాన్ని చూడండి. {city} కోసం వాతావరణ అంచనాలను బ్రౌజ్ చేయండి. వివరాలను సైడ్‌బార్‌లో చూడటానికి ఒక అంచనాపై క్లిక్ చేయండి.',
+                errorGeolocation: 'మీ స్థానాన్ని యాక్సెస్ చేయలేకపోయాము. దయచేసి స్థాన యాక్సెస్‌ను అనుమతించండి లేదా మీ బ్రౌజర్ సెట్టింగ్‌లను తనిఖీ చేయండి. తెలియని స్థానం కోసం నమూనా డేటాను చూపిస్తోంది.',
+                errorWeather: 'వాతావరణ డేటాను పొందలేకపోయాము. దయచేసి మీ API కీ లేదా ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి. తెలియని స్థానం కోసం నమూనా డేటాను చూపిస్తోంది.',
+                errorMap: 'మ్యాప్‌ను లోడ్ చేయలేకపోయాము. దయచేసి మీ Google Maps API కీ లేదా ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి.',
+                loading: 'వాతావరణ డేటాను లోడ్ చేస్తోంది...',
+                conditionLabel: 'పరిస్థితి',
+                detailsLabel: 'వివరాలు',
+                closeButton: 'మూసివేయు'
+            }
+        };
+
+        const fallbackForecasts = [
+            {
+                day: selectedLanguage === 'te-IN' ? 'ఈ రోజు' : 'Today',
+                condition: selectedLanguage === 'te-IN' ? 'ఎండగా ఉంది 🌞' : 'Sunny 🌞',
+                image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                details: selectedLanguage === 'te-IN' 
+                    ? 'ఉష్ణోగ్రత: 32°C\nతేమ: 60%\nగాలి వేగం: 10 కిమీ/గం' 
+                    : 'Temperature: 32°C\nHumidity: 60%\nWind Speed: 10 km/h'
+            },
+            {
+                day: selectedLanguage === 'te-IN' ? 'రేపు' : 'Tomorrow',
+                condition: selectedLanguage === 'te-IN' ? 'మేఘావృతం ☁️' : 'Cloudy ☁️',
+                image: 'https://images.unsplash.com/photo-1531147646552-3b52027e029f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                details: selectedLanguage === 'te-IN' 
+                    ? 'ఉష్ణోగ్రత: 28°C\nతేమ: 75%\nగాలి వేగం: 15 కిమీ/గం' 
+                    : 'Temperature: 28°C\nHumidity: 75%\nWind Speed: 15 km/h'
+            },
+            {
+                day: selectedLanguage === 'te-IN' ? 'మరుసటి రోజు' : 'Day After',
+                condition: selectedLanguage === 'te-IN' ? 'తేలికపాటి వర్షం 🌦️' : 'Light Rain 🌦️',
+                image: 'https://images.unsplash.com/photo-1503435824048-a799a3a84bf2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                details: selectedLanguage === 'te-IN' 
+                    ? 'ఉష్ణోగ్రత: 25°C\nతేమ: 85%\nగాలి వేగం: 12 కిమీ/గం' 
+                    : 'Temperature: 25°C\nHumidity: 85%\nWind Speed: 12 km/h'
+            }
+        ];
+
+        let weatherForecasts = [];
+        let currentCity = translations[selectedLanguage].unknownLocation;
+        let map, marker;
+
+        const conditionImages = {
+            Clear: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            Sunny: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            Cloudy: 'https://images.unsplash.com/photo-1531147646552-3b52027e029f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            'Partly cloudy': 'https://images.unsplash.com/photo-1531147646552-3b52027e029f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            Overcast: 'https://images.unsplash.com/photo-1531147646552-3b52027e029f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            Rain: 'https://images.unsplash.com/photo-1503435824048-a799a3a84bf2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            'Light rain': 'https://images.unsplash.com/photo-1503435824048-a799a3a84bf2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            'Moderate rain': 'https://images.unsplash.com/photo-1503435824048-a799a3a84bf2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            Drizzle: 'https://images.unsplash.com/photo-1503435824048-a799a3a84bf2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            Thunderstorm: 'https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            Snow: 'https://images.unsplash.com/photo-1517299321609-9b6b6e28428b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            Mist: 'https://images.unsplash.com/photo-1542272201-b1ca555f8505?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+            Fog: 'https://images.unsplash.com/photo-1542272201-b1ca555f8505?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+        };
+
+        function applyTranslations() {
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            document.getElementById('title').innerText = text.title.replace('{city}', currentCity);
+            document.getElementById('loading-message').innerText = text.loading;
+            document.getElementById('close-details-button').innerText = text.closeButton;
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons[0].innerText = text.productsButton;
+            buttons[1].innerText = text.schemesButton;
+            buttons[2].innerText = text.weatherButton;
+            buttons[3].innerText = text.soilButton;
+            buttons[4].innerText = text.tipsButton;
+            buttons[5].innerText = text.cartButton;
+            buttons[6].innerText = text.contactButton;
+            document.querySelector('.cart-button').title = text.viewCart;
+        }
+
+        function renderWeatherCards(forecasts) {
+            const grid = document.getElementById('weather-grid');
+            grid.innerHTML = '';
+            forecasts.forEach((forecast, index) => {
+                const card = document.createElement('div');
+                card.className = 'weather-card';
+                card.innerHTML = `
+                    <img src="${forecast.image}" alt="${forecast.condition}">
+                    <div class="weather-info">
+                        <h3>${forecast.day}</h3>
+                        <p>${forecast.condition}</p>
+                    </div>
+                `;
+                card.addEventListener('click', () => showWeatherDetails(index));
+                grid.appendChild(card);
+            });
+            document.getElementById('loading-message').style.display = 'none';
+        }
+
+        function goToPage(page) {
+            stopVoiceOver();
+            window.location.href = `${page}.html?lang=${selectedLanguage}`;
+        }
+
+        function viewCart() {
+            stopVoiceOver();
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const utterance = new SpeechSynthesisUtterance(text.viewCart);
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+            goToPage('cart');
+        }
+
+        function speakInstructions() {
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const instructions = text.instructions.replace('{city}', currentCity);
+            const utterance = new SpeechSynthesisUtterance(instructions);
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopVoiceOver() {
+            window.speechSynthesis.cancel();
+        }
+
+        function showWeatherDetails(index) {
+            stopVoiceOver();
+            const forecast = weatherForecasts[index];
+            const details = document.querySelector('.weather-details');
+            const content = document.querySelector('#weather-details-content');
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            content.innerHTML = `
+                <img src="${forecast.image}" alt="${forecast.condition}">
+                <h2>${forecast.day}</h2>
+                <p style="white-space: pre-line;"><strong>${text.conditionLabel}:</strong> ${forecast.condition}</p>
+                <p style="white-space: pre-line;"><strong>${text.detailsLabel}:</strong> ${forecast.details}</p>
+            `;
+            document.querySelector('.menu-container').classList.add('hidden');
+            document.querySelector('.content-container').classList.add('menu-hidden');
+            details.classList.add('open');
+            const utterance = new SpeechSynthesisUtterance(
+                selectedLanguage === 'te-IN'
+                    ? `స్థానం: ${currentCity}. ఎంచుకున్న అంచనా: ${forecast.day}. ${text.conditionLabel}: ${forecast.condition}. ${text.detailsLabel}: ${forecast.details.replace('\n', ', ')}`
+                    : `Location: ${currentCity}. Selected forecast: ${forecast.day}. ${text.conditionLabel}: ${forecast.condition}. ${text.detailsLabel}: ${forecast.details.replace('\n', ', ')}`
+            );
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function closeWeatherDetails() {
+            stopVoiceOver();
+            document.querySelector('.weather-details').classList.remove('open');
+            document.querySelector('.menu-container').classList.remove('hidden');
+            document.querySelector('.content-container').classList.remove('menu-hidden');
+            speakInstructions();
+        }
+
+        async function fetchWeather(lat, lon) {
+            const apiKey = '10cb9f4390734dcda60183112252004'; // Replace with your WeatherAPI.com API key if invalid
+            const url = `https://api.weatherapi.com/v1/forecast.json?key=${apiKey}&q=${lat},${lon}&days=3`;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Weather API error');
+                const data = await response.json();
+                currentCity = data.location.name;
+                applyTranslations(); // Update title with city name
+                const days = ['Today', 'Tomorrow', 'Day After'];
+                if (selectedLanguage === 'te-IN') {
+                    days[0] = 'ఈ రోజు';
+                    days[1] = 'రేపు';
+                    days[2] = 'మరుసటి రోజు';
+                }
+                weatherForecasts = data.forecast.forecastday.map((day, index) => {
+                    const condition = day.day.condition.text;
+                    const conditionText = selectedLanguage === 'te-IN'
+                        ? translateCondition(condition)
+                        : `${condition} ${getEmoji(condition)}`;
+                    return {
+                        day: days[index],
+                        condition: conditionText,
+                        image: conditionImages[condition] || conditionImages['Sunny'],
+                        details: selectedLanguage === 'te-IN'
+                            ? `ఉష్ణోగ్రత: ${Math.round(day.day.avgtemp_c)}°C\nతేమ: ${day.day.avghumidity}%\nగాలి వేగం: ${Math.round(day.day.maxwind_kph)} కిమీ/గం`
+                            : `Temperature: ${Math.round(day.day.avgtemp_c)}°C\nHumidity: ${day.day.avghumidity}%\nWind Speed: ${Math.round(day.day.maxwind_kph)} km/h`
+                    };
+                });
+                renderWeatherCards(weatherForecasts);
+                document.getElementById('error-message').innerText = '';
+            } catch (error) {
+                console.error('Error fetching weather:', error);
+                currentCity = translations[selectedLanguage].unknownLocation;
+                applyTranslations();
+                const text = translations[selectedLanguage] || translations['en-IN'];
+                document.getElementById('error-message').innerText = text.errorWeather;
+                weatherForecasts = fallbackForecasts;
+                renderWeatherCards(weatherForecasts);
+            }
+        }
+
+        function translateCondition(condition) {
+            const conditionMap = {
+                Sunny: 'స్పష్టమైన ఆకాశం 🌞',
+                Clear: 'స్పష్టమైన ఆకాశం 🌞',
+                'Partly cloudy': 'పాక్షికంగా మేఘావృతం ☁️',
+                Cloudy: 'మేఘావృతం ☁️',
+                Overcast: 'పూర్తిగా మేఘావృతం ☁️',
+                Rain: 'వర్షం 🌦️',
+                'Light rain': 'తేలికపాటి వర్షం 🌦️',
+                'Moderate rain': 'మోస్తరు వర్షం 🌦️',
+                Drizzle: 'తేలికపాటి వర్షం 🌦️',
+                Thunderstorm: 'ఉరుములతో కూడిన వర్షం ⛈️',
+                Snow: 'మంచు ❄️',
+                Mist: 'పొగమంచు 🌫️',
+                Fog: 'పొగమంచు 🌫️'
+            };
+            return conditionMap[condition] || conditionMap['Sunny'];
+        }
+
+        function getEmoji(condition) {
+            const emojiMap = {
+                Sunny: '🌞',
+                Clear: '🌞',
+                'Partly cloudy': '☁️',
+                Cloudy: '☁️',
+                Overcast: '☁️',
+                Rain: '🌦️',
+                'Light rain': '🌦️',
+                'Moderate rain': '🌦️',
+                Drizzle: '🌦️',
+                Thunderstorm: '⛈️',
+                Snow: '❄️',
+                Mist: '🌫️',
+                Fog: '🌫️'
+            };
+            return emojiMap[condition] || '🌞';
+        }
+
+        function initMap() {
+            const defaultPos = { lat: -34.397, lng: 150.644 };
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: defaultPos,
+                zoom: 15
+            });
+            marker = new google.maps.Marker({
+                position: defaultPos,
+                map: map,
+                title: 'Your Location'
+            });
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const pos = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        map.setCenter(pos);
+                        marker.setPosition(pos);
+                        fetchWeather(pos.lat, pos.lng);
+                        // Start watching for live location updates
+                        navigator.geolocation.watchPosition(
+                            (position) => {
+                                const newPos = {
+                                    lat: position.coords.latitude,
+                                    lng: position.coords.longitude
+                                };
+                                map.setCenter(newPos);
+                                marker.setPosition(newPos);
+                            },
+                            (error) => {
+                                console.error('Geolocation watch error:', error);
+                            },
+                            { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+                        );
+                    },
+                    (error) => {
+                        console.error('Geolocation error:', error);
+                        currentCity = translations[selectedLanguage].unknownLocation;
+                        applyTranslations();
+                        const text = translations[selectedLanguage] || translations['en-IN'];
+                        document.getElementById('error-message').innerText = text.errorGeolocation;
+                        weatherForecasts = fallbackForecasts;
+                        renderWeatherCards(weatherForecasts);
+                        map.setCenter(defaultPos);
+                        marker.setPosition(defaultPos);
+                    }
+                );
+            } else {
+                console.error('Geolocation not supported');
+                currentCity = translations[selectedLanguage].unknownLocation;
+                applyTranslations();
+                const text = translations[selectedLanguage] || translations['en-IN'];
+                document.getElementById('error-message').innerText = text.errorGeolocation;
+                weatherForecasts = fallbackForecasts;
+                renderWeatherCards(weatherForecasts);
+                map.setCenter(defaultPos);
+                marker.setPosition(defaultPos);
+            }
+        }
+
+        function getUserLocation() {
+            // Map initialization handles geolocation
+            initMap();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTranslations();
+            getUserLocation();
+            speakInstructions();
+
+            document.querySelectorAll('.nav-btn').forEach(button => {
+                button.addEventListener('click', stopVoiceOver);
+            });
+        });
+
+        window.addEventListener('beforeunload', stopVoiceOver);
+    </script>
+    <script async src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap"></script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'933f04493c3232e0',t:'MTc0NTI2MDg5OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Government Schemes | AgriLearn & Buy</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f0f9f0, #e0f0e0);
+            text-align: center;
+            overflow-x: hidden;
+        }
+        .navbar {
+            background-color: #4CAF50;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .navbar span {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .cart-button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            visibility: visible !important;
+        }
+        .cart-button:hover {
+            transform: scale(1.1);
+        }
+        .menu-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background-color: #4CAF50;
+            color: white;
+            z-index: 999;
+            padding: 1rem;
+            padding-top: 60px;
+            overflow-y: auto;
+        }
+        .nav-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.5rem;
+            text-decoration: none;
+        }
+        .nav-btn:hover {
+            background-color: #45a049;
+        }
+        .content-container {
+            margin-left: 270px;
+            padding: 20px;
+            padding-top: 80px;
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .schemes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .scheme-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: left;
+            cursor: pointer;
+        }
+        .scheme-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .scheme-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid #eee;
+        }
+        .scheme-info {
+            padding: 15px;
+        }
+        .scheme-info h3 {
+            margin: 0 0 10px;
+            font-size: 1.2rem;
+            color: #333;
+        }
+        .scheme-info p {
+            margin: 0 0 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .scheme-details {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+            padding: 20px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .scheme-details.open {
+            transform: translateX(0);
+        }
+        .scheme-details img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .scheme-details h2 {
+            margin: 0 0 10px;
+            color: #333;
+        }
+        .scheme-details p {
+            margin: 10px 0;
+            color: #555;
+        }
+        .scheme-details button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .scheme-details button:hover {
+            background: #45a049;
+        }
+        @media (max-width: 600px) {
+            .menu-container {
+                width: 200px;
+            }
+            .content-container {
+                margin-left: 220px;
+                padding: 10px;
+            }
+            .schemes-grid {
+                grid-template-columns: 1fr;
+                padding: 0 10px;
+            }
+            .scheme-card img {
+                height: 150px;
+            }
+            .scheme-details {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span>AgriLearn & Buy</span>
+        <button class="cart-button" onclick="viewCart()">🛒</button>
+    </nav>
+
+    <div class="menu-container">
+        <nav class="space-y-4">
+            <a href="#" class="nav-btn" onclick="goToPage('products')">🛒 View Products</a>
+            <a href="#" class="nav-btn" onclick="goToPage('schemes')">📑 Government Schemes</a>
+            <a href="#" class="nav-btn" onclick="goToPage('weather')">🌦️ Weather Forecast</a>
+            <a href="#" class="nav-btn" onclick="goToPage('soil')">🪨 Soil Types</a>
+            <a href="#" class="nav-btn" onclick="goToPage('tips')">💡 Agriculture Tips</a>
+            <a href="#" class="nav-btn" onclick="goToPage('cart')">🛍️ Cart</a>
+            <a href="#" class="nav-btn" onclick="goToPage('contact')">📞 Contact</a>
+        </nav>
+    </div>
+
+    <div class="content-container">
+        <h1 id="title">📑 Government Schemes</h1>
+        <div class="schemes-grid">
+            <div class="scheme-card" onclick="showSchemeDetails(0)">
+                <img src="https://images.unsplash.com/photo-1500595046743-ddf4d3d753fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="PM Kisan Yojana">
+                <div class="scheme-info">
+                    <h3>PM Kisan Yojana</h3>
+                    <p>Financial support for small and marginal farmers.</p>
+                </div>
+            </div>
+            <div class="scheme-card" onclick="showSchemeDetails(1)">
+                <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Soil Health Card">
+                <div class="scheme-info">
+                    <h3>Soil Health Card</h3>
+                    <p>Provides soil nutrient status and recommendations.</p>
+                </div>
+            </div>
+            <div class="scheme-card" onclick="showSchemeDetails(2)">
+                <img src="https://images.unsplash.com/photo-1592982538443-2e1c587159d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Crop Insurance Scheme">
+                <div class="scheme-info">
+                    <h3>Crop Insurance Scheme</h3>
+                    <p>Protects farmers against crop loss.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="scheme-details">
+        <button onclick="closeSchemeDetails()">వెనక్కి వెళ్ళడానికి</button>
+        <div id="scheme-details-content"></div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const selectedLanguage = urlParams.get('lang') || 'en-IN';
+
+        const translations = {
+            'en-IN': {
+                title: '📑 Government Schemes',
+                productsButton: '🛒 View Products',
+                schemesButton: '📑 Government Schemes',
+                weatherButton: '🌦️ Weather Forecast',
+                soilButton: '🪨 Soil Types',
+                tipsButton: '💡 Agriculture Tips',
+                cartButton: '🛍️ Cart',
+                contactButton: '📞 Contact',
+                viewCart: 'View your cart',
+                instructions: 'Browse government schemes for farmers. Click a scheme to view details in a sidebar.'
+            },
+            'te-IN': {
+                title: '📑 ప్రభుత్వ పథకాలు',
+                productsButton: '🛒 ఉత్పత్తులు చూడండి',
+                schemesButton: '📑 ప్రభుత్వ పథకాలు',
+                weatherButton: '🌦️ వాతావరణ అంచనా',
+                soilButton: '🪨 మట్టీ రకాలు',
+                tipsButton: '💡 వ్యవసాయ సూచనలు',
+                cartButton: '🛍️ కార్ట్',
+                contactButton: '📞 సంప్రదించండి',
+                viewCart: 'మీ కార్ట్‌ను చూడండి',
+                instructions: 'రైతుల కోసం ప్రభుత్వ పథకాలను బ్రౌజ్ చేయండి. వివరాలను సైడ్‌బార్‌లో చూడటానికి ఒక పథకంపై క్లిక్ చేయండి.'
+            }
+        };
+
+        const schemes = [
+            {
+                name: selectedLanguage === 'te-IN' ? 'పిఎం కిసాన్ యోజన' : 'PM Kisan Yojana',
+                image: 'https://images.unsplash.com/photo-1500595046743-ddf4d3d753fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                description: selectedLanguage === 'te-IN' ? 'చిన్న మరియు సన్నకారు రైతులకు ఆర్థిక సహాయం అందించే పథకం.' : 'Financial support for small and marginal farmers.',
+                details: selectedLanguage === 'te-IN' ? 'అర్హత: 2 హెక్టార్ల కంటే తక్కువ భూమి ఉన్న రైతులు.\nసహాయం: సంవత్సరానికి ₹6,000, మూడు వాయిదాలలో.' : 'Eligibility: Farmers with less than 2 hectares of land.\nSupport: ₹6,000 per year in three installments.'
+            },
+            {
+                name: selectedLanguage === 'te-IN' ? 'సాయిల్ హెల్త్ కార్డ్' : 'Soil Health Card',
+                image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                description: selectedLanguage === 'te-IN' ? 'మట్టి పోషక స్థితి మరియు సిఫారసులను అందిస్తుంది.' : 'Provides soil nutrient status and recommendations.',
+                details: selectedLanguage === 'te-IN' ? 'అర్హత: అన్ని రైతులు.\nప్రయోజనం: మట్టి పరీక్ష మరియు ఎరువుల సిఫారసు.' : 'Eligibility: All farmers.\nBenefit: Soil testing and fertilizer recommendations.'
+            },
+            {
+                name: selectedLanguage === 'te-IN' ? 'క్రాప్ ఇన్సూరెన్స్ స్కీమ్' : 'Crop Insurance Scheme',
+                image: 'https://images.unsplash.com/photo-1592982538443-2e1c587159d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                description: selectedLanguage === 'te-IN' ? 'పంట నష్టం నుండి రైతులను రక్షిస్తుంది.' : 'Protects farmers against crop loss.',
+                details: selectedLanguage === 'te-IN' ? 'అర్హత: పంటలు పండించే రైతులు.\nప్రయోజనం: సహజ విపత్తుల వల్ల నష్టపోయిన పంటలకు భీమా.' : 'Eligibility: Farmers cultivating crops.\nBenefit: Insurance for crop loss due to natural calamities.'
+            }
+        ];
+
+        function applyTranslations() {
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            document.getElementById('title').innerText = text.title;
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons[0].innerText = text.productsButton;
+            buttons[1].innerText = text.schemesButton;
+            buttons[2].innerText = text.weatherButton;
+            buttons[3].innerText = text.soilButton;
+            buttons[4].innerText = text.tipsButton;
+            buttons[5].innerText = text.cartButton;
+            buttons[6].innerText = text.contactButton;
+            document.querySelector('.cart-button').title = text.viewCart;
+            schemes.forEach((scheme, index) => {
+                const card = document.querySelectorAll('.scheme-card')[index];
+                card.querySelector('h3').innerText = scheme.name;
+                card.querySelector('p').innerText = scheme.description;
+            });
+        }
+
+        function goToPage(page) {
+            stopVoiceOver();
+            window.location.href = `${page}.html?lang=${selectedLanguage}`;
+        }
+
+        function viewCart() {
+            stopVoiceOver();
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const utterance = new SpeechSynthesisUtterance(text.viewCart);
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+            goToPage('cart');
+        }
+
+        function speakInstructions() {
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const utterance = new SpeechSynthesisUtterance(text.instructions);
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopVoiceOver() {
+            window.speechSynthesis.cancel();
+        }
+
+        function showSchemeDetails(index) {
+            stopVoiceOver();
+            const scheme = schemes[index];
+            const details = document.querySelector('.scheme-details');
+            const content = document.querySelector('#scheme-details-content');
+            content.innerHTML = `
+                <img src="${scheme.image}" alt="${scheme.name}">
+                <h2>${scheme.name}</h2>
+                <p style="white-space: pre-line;"><strong>Description:</strong> ${scheme.description}</p>
+                <p style="white-space: pre-line;"><strong>Details:</strong> ${scheme.details}</p>
+            `;
+            document.querySelector('.menu-container').classList.add('hidden');
+            document.querySelector('.content-container').classList.add('menu-hidden');
+            details.classList.add('open');
+            const utterance = new SpeechSynthesisUtterance(
+                selectedLanguage === 'te-IN'
+                    ? `ఎంచుకున్న పథకం: ${scheme.name}. వివరణ: ${scheme.description}. వివరాలు: ${scheme.details.replace('\n', ', ')}`
+                    : `Selected scheme: ${scheme.name}. Description: ${scheme.description}. Details: ${scheme.details.replace('\n', ', ')}`
+            );
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function closeSchemeDetails() {
+            stopVoiceOver();
+            document.querySelector('.scheme-details').classList.remove('open');
+            document.querySelector('.menu-container').classList.remove('hidden');
+            document.querySelector('.content-container').classList.remove('menu-hidden');
+            speakInstructions();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTranslations();
+            speakInstructions();
+
+            document.querySelectorAll('.nav-btn').forEach(button => {
+                button.addEventListener('click', stopVoiceOver);
+            });
+
+            document.querySelectorAll('.scheme-card').forEach(card => {
+                card.addEventListener('click', stopVoiceOver);
+            });
+        });
+
+        window.addEventListener('beforeunload', stopVoiceOver);
+    </script>
+    <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'933690547cc1bfcf',t:'MTc0NTE3MjI2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body>
+</html>

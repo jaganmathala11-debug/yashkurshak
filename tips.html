@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Agriculture Tips | AgriLearn & Buy</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f0f9f0;
+            text-align: center;
+        }
+        .navbar {
+            background-color: #4CAF50;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .navbar span {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .cart-button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            visibility: visible !important;
+        }
+        .cart-button:hover {
+            transform: scale(1.1);
+        }
+        .menu-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background-color: #4CAF50;
+            color: white;
+            z-index: 999;
+            padding: 1rem;
+            padding-top: 60px;
+            overflow-y: auto;
+        }
+        .nav-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.5rem;
+            text-decoration: none;
+        }
+        .nav-btn:hover {
+            background-color: #45a049;
+        }
+        .content-container {
+            margin-left: 270px;
+            padding: 20px;
+            padding-top: 80px;
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .tip {
+            background: #eaffea;
+            padding: 20px;
+            margin: 10px auto;
+            border-radius: 10px;
+            max-width: 600px;
+        }
+        .action-button {
+            font-size: 20px;
+            padding: 15px;
+            margin: 10px;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 10px;
+            border: none;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+        .action-button:hover {
+            background: #45a049;
+        }
+        @media (max-width: 600px) {
+            .menu-container {
+                width: 200px;
+            }
+            .content-container {
+                margin-left: 220px;
+                padding: 10px;
+            }
+            .tip {
+                margin: 10px;
+            }
+            .action-button {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span>AgriLearn & Buy</span>
+        <button class="cart-button" onclick="viewCart()">🛒</button>
+    </nav>
+
+    <div class="menu-container">
+        <nav class="space-y-4">
+            <a href="#" class="nav-btn" onclick="goToPage('products')">🛒 View Products</a>
+            <a href="#" class="nav-btn" onclick="goToPage('schemes')">📑 Government Schemes</a>
+            <a href="#" class="nav-btn" onclick="goToPage('weather')">🌦️ Weather Forecast</a>
+            <a href="#" class="nav-btn" onclick="goToPage('soil')">🪨 Soil Types</a>
+            <a href="#" class="nav-btn" onclick="goToPage('tips')">💡 Agriculture Tips</a>
+            <a href="#" class="nav-btn" onclick="goToPage('cart')">🛍️ Cart</a>
+            <a href="#" class="nav-btn" onclick="goToPage('contact')">📞 Contact</a>
+        </nav>
+    </div>
+
+    <div class="content-container">
+        <h1 id="title">💡 Agriculture Tips</h1>
+        <div class="tip" id="tip1">✅ Use organic fertilizers for better soil health.</div>
+        <div class="tip" id="tip2">✅ Plant crops according to the season.</div>
+        <div class="tip" id="tip3">✅ Store grains in clean, dry places to avoid pests.</div>
+        <div class="tip" id="tip4">✅ Regularly check soil moisture for proper watering.</div>
+        <div class="tip" id="tip5">✅ Join local farmer groups to learn and share knowledge.</div>
+        <button class="action-button" onclick="speakTips()">🔊 Read Tips Aloud</button>
+        <button class="action-button" onclick="goToMainMenu()">🔙 Back to Menu</button>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const selectedLanguage = urlParams.get('lang') || 'en-IN';
+
+        const translations = {
+    'en-IN': {
+        title: '💡 Agriculture Tips',
+        productsButton: '🛒 View Products',
+        schemesButton: '📑 Government Schemes',
+        weatherButton: '🌦️ Weather Forecast',
+        soilButton: '🪨 Soil Types',
+        tipsButton: '💡 Agriculture Tips',
+        cartButton: '🛍️ Cart',
+        contactButton: '📞 Contact',
+        viewCart: 'View your cart',
+        tip1: '✅ Use organic fertilizers for better soil health.',
+        tip2: '✅ Plant crops according to the season.',
+        tip3: '✅ Store grains in clean, dry places to avoid pests.',
+        tip4: '✅ Regularly check soil moisture for proper watering.',
+        tip5: '✅ Join local farmer groups to learn and share knowledge.',
+        instructions: 'Here are useful agriculture tips. Press the button to hear them.',
+        tipsText: 'Use organic fertilizers for better soil health. Plant crops according to the season. Store grains in clean, dry places. Check soil moisture before watering. Join farmer groups to learn and grow.',
+        readTipsButton: '🔊 Read Tips Aloud',
+        backButton: '🔙 Back to Menu'
+    },
+    'te-IN': {
+        title: '💡 వ్యవసాయ సూచనలు',
+        productsButton: '🛒 ఉత్పత్తులు చూడండి',
+        schemesButton: '📑 ప్రభుత్వ పథకాలు',
+        weatherButton: '🌦️ వాతావరణ అంచనా',
+        soilButton: '🪨 మట్టీ రకాలు',
+        tipsButton: '💡 వ్యవసాయ సూచనలు',
+        cartButton: '🛍️ కార్ట్',
+        contactButton: '📞 సంప్రదించండి',
+        viewCart: 'మీ కార్ట్‌ను చూడండి',
+        tip1: '✅ మట్టిని మెరుగుపరిచేందుకు సేంద్రియ ఎరువులు వాడండి.',
+        tip2: '✅ పంటలను కాలానికి అనుగుణంగా నాటండి.',
+        tip3: '✅ ధాన్యాన్ని శుభ్రంగా, పొడి ప్రదేశంలో నిల్వ చేయండి.',
+        tip4: '✅ తగిన నీటి పంపిణీకి మట్టి తేమను తరచూ పరీక్షించండి.',
+        tip5: '✅ స్థానిక రైతు సమూహాల్లో చేరి నేర్చుకోండి మరియు పంచుకోండి.',
+        instructions: 'ఇక్కడ కొన్ని ఉపయోగకరమైన వ్యవసాయ సూచనలు ఉన్నాయి. వాటిని వినడానికి బటన్ నొక్కండి.',
+        tipsText: 'మట్టిని మెరుగుపరిచేందుకు సేంద్రియ ఎరువులు వాడండి. పంటలను కాలానికి అనుగుణంగా నాటండి. ధాన్యాన్ని శుభ్రంగా, పొడి ప్రదేశంలో నిల్వ చేయండి. తగిన నీటి పంపిణీకి మట్టి తేమను తరచూ పరీక్షించండి. స్థానిక రైతు సమూహాల్లో చేరి నేర్చుకోండి మరియు పంచుకోండి.',
+        readTipsButton: '🔊 సూచనలు వినండి',
+        backButton: '🔙 మెను కి తిరిగి వెళ్ళండి'
+    }
+};
+
+function applyTranslations() {
+    const text = translations[selectedLanguage] || translations['en-IN'];
+    document.getElementById('title').innerText = text.title;
+    document.getElementById('tip1').innerText = text.tip1;
+    document.getElementById('tip2').innerText = text.tip2;
+    document.getElementById('tip3').innerText = text.tip3;
+    document.getElementById('tip4').innerText = text.tip4;
+    document.getElementById('tip5').innerText = text.tip5;
+    const buttons = document.querySelectorAll('.nav-btn');
+    buttons[0].innerText = text.productsButton;
+    buttons[1].innerText = text.schemesButton;
+    buttons[2].innerText = text.weatherButton;
+    buttons[3].innerText = text.soilButton;
+    buttons[4].innerText = text.tipsButton;
+    buttons[5].innerText = text.cartButton;
+    buttons[6].innerText = text.contactButton;
+    document.querySelector('.cart-button').title = text.viewCart;
+
+    // Update the action buttons too
+    document.querySelectorAll('.action-button')[0].innerText = text.readTipsButton;
+    document.querySelectorAll('.action-button')[1].innerText = text.backButton;
+}
+
+
+        function goToPage(page) {
+            stopVoiceOver();
+            window.location.href = `${page}.html?lang=${selectedLanguage}`;
+        }
+
+        function viewCart() {
+            stopVoiceOver();
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const utterance = new SpeechSynthesisUtterance(text.viewCart);
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+            goToPage('cart');
+        }
+
+        function goToMainMenu() {
+            stopVoiceOver();
+            window.location.href = `mainmenu.html?lang=${selectedLanguage}`;
+        }
+
+        function speakInstructions() {
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const utterance = new SpeechSynthesisUtterance(text.instructions);
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopVoiceOver() {
+            window.speechSynthesis.cancel();
+        }
+
+        function speakTips() {
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const utterance = new SpeechSynthesisUtterance(text.tipsText);
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTranslations();
+            speakInstructions();
+
+            document.querySelectorAll('.nav-btn').forEach(button => {
+                button.addEventListener('click', stopVoiceOver);
+            });
+
+            document.querySelectorAll('.action-button').forEach(button => {
+                button.addEventListener('click', stopVoiceOver);
+            });
+        });
+
+        window.addEventListener('beforeunload', stopVoiceOver);
+    </script>
+    <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'933690559b89c006',t:'MTc0NTE3MjI2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body>
+</html>

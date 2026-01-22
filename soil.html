@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Soil Types | AgriLearn & Buy</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f0f9f0;
+            text-align: center;
+            overflow-x: hidden;
+        }
+        .navbar {
+            background-color: #4CAF50;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .navbar span {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .menu-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background-color: #4CAF50;
+            color: white;
+            z-index: 999;
+            padding: 1rem;
+            padding-top: 60px;
+            overflow-y: auto;
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+        .menu-container.hidden {
+            transform: translateX(-100%);
+        }
+        .nav-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.5rem;
+            text-decoration: none;
+        }
+        .nav-btn:hover {
+            background-color: #45a049;
+        }
+        .content-container {
+            margin-left: 270px;
+            padding: 20px;
+            padding-top: 80px;
+            text-align: center;
+            transition: margin-left 0.3s ease;
+        }
+        .content-container.menu-hidden {
+            margin-left: 20px;
+        }
+        h1 {
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .item-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .item-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .item-card:hover {
+            transform: scale(1.05);
+        }
+        .item-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        .item-card h3 {
+            margin: 10px 0;
+            font-size: 1.2rem;
+            color: #333;
+        }
+        .item-details {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+            padding: 20px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .item-details.open {
+            transform: translateX(0);
+        }
+        .item-details img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .item-details h2 {
+            margin: 0 0 10px;
+            color: #333;
+        }
+        .item-details p {
+            margin: 10px 0;
+            color: #555;
+        }
+        .item-details button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+            margin-right: 10px;
+        }
+        .item-details button:hover {
+            background: #45a049;
+        }
+        @media (max-width: 600px) {
+            .menu-container {
+                width: 200px;
+            }
+            .content-container {
+                margin-left: 220px;
+                padding: 10px;
+            }
+            .content-container.menu-hidden {
+                margin-left: 10px;
+            }
+            .item-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            .item-details {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="flex items-center">
+            <button onclick="toggleMenu()">☰</button>
+            <span class="ml-2">AgriLearn & Buy</span>
+        </div>
+        
+    </nav>
+
+    <div class="menu-container">
+        <nav class="space-y-4">
+            <a href="#" class="nav-btn" onclick="goToPage('products')">🛒 View Products</a>
+            <a href="#" class="nav-btn" onclick="goToPage('schemes')">📑 Government Schemes</a>
+            <a href="#" class="nav-btn" onclick="goToPage('weather')">🌦️ Weather Forecast</a>
+            <a href="#" class="nav-btn" onclick="goToPage('soil')">🪨 Soil Types</a>
+            <a href="#" class="nav-btn" onclick="goToPage('tips')">💡 Agriculture Tips</a>
+            <a href="#" class="nav-btn" onclick="goToPage('cart')">🛍️ Cart</a>
+            <a href="#" class="nav-btn" onclick="goToPage('contact')">📞 Contact</a>
+        </nav>
+    </div>
+
+    <div class="content-container">
+        <h1 id="title">🪨 Soil Types</h1>
+        <div class="item-grid">
+            <div class="item-card" onclick="showItemDetails(0)">
+                <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449" alt="Clay Soil">
+                <h3 id="soil-0-name">Clay Soil</h3>
+            </div>
+            <div class="item-card" onclick="showItemDetails(1)">
+                <img src="preprce=https://www.google.com/imgres?q=sandy%20soil%20images&imgurl=https%3A%2F%2Frukminim2.flixcart.com%2Fimage%2F850%2F1000%2Fxif0q%2Fsoil-manure%2Fe%2Fg%2Fd%2F2000-pure-natural-dryed-sand-1-sandy-original-imagjmbgqpjhxenz.jpeg%3Fq%3D90%26crop%3Dfalse&imgrefurl=https%3A%2F%2Fwww.flipkart.com%2Fsandy-pure-natural-dryed-sand-soil%2Fp%2Fitm49c43cf73c4d6%3Fpid%3DSMNGJMBGYVZBPRA5%26cmpid%3Dproduct.share.pp%26lid%3DLSTSMNGJMBGYVZBPRA5GZJLPU&docid=Ua247CiTL_XvJM&tbnid=zIAawKkWHG5iOM&vet=12ahUKEwjR76ei2fWMAxXiZvUHHbBrKI8QM3oECGIQAA..i&w=850&h=850&hcb=2&ved=2ahUKEwjR76ei2fWMAxXiZvUHHbBrKI8QM3oECGIQAA" alt="Sandy Soil">
+                <h3 id="soil-1-name">Sandy Soil</h3>
+            </div>
+            <div class="item-card" onclick="showItemDetails(2)">
+                <img src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.thespruce.com%2Fwhat-is-loam-1401908&psig=AOvVaw2an8yJEviFND1I2xyCR2kO&ust=1745756989879000&source=images&cd=vfe&opi=89978449&ved=0CBUQjRxqFwoTCLj1zb_Z9YwDFQAAAAAdAAAAABAv" alt="Loamy Soil">
+                <h3 id="soil-2-name">Loamy Soil</h3>
+            </div>
+            <div class="item-card" onclick="showItemDetails(3)">
+                <img src="https://images.unsplash.com/photo-1515150144380-b plug-in suitable image here" alt="Silty Soil">
+                <h3 id="soil-3-name">Silty Soil</h3>
+            </div>
+            <div class="item-card" onclick="showItemDetails(4)">
+                <img src="https://images.unsplash.com/photo-1515150144380-b plug-in suitable image here" alt="Peaty Soil">
+                <h3 id="soil-4-name">Peaty Soil</h3>
+            </div>
+            <div class="item-card" onclick="showItemDetails(5)">
+                <img src="https://images.unsplash.com/photo-1515150144380-b plug-in suitable image here" alt="Chalky Soil">
+                <h3 id="soil-5-name">Chalky Soil</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="item-details">
+        <button onclick="closeItemDetails()" id="close-details-btn">Close</button>
+        <div id="item-details-content"></div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const selectedLanguage = urlParams.get('lang') || 'en-IN';
+
+        const translations = {
+            'en-IN': {
+                title: '🪨 Soil Types',
+                productsButton: '🛒 View Products',
+                schemesButton: '📑 Government Schemes',
+                weatherButton: '🌦️ Weather Forecast',
+                soilButton: '🪨 Soil Types',
+                tipsButton: '💡 Agriculture Tips',
+                cartButton: '🛍️ Cart',
+                contactButton: '📞 Contact',
+                closeButton: 'Close',
+                propertiesLabel: 'Properties',
+                propertiesButton: 'Read Properties',
+                cropsButton: 'Suitable Crops',
+                backButton: '← Back',
+                instructions: 'Welcome to the soil types page. Browse different soil types and click on a soil type to view details in a sidebar. Use the menu to navigate other sections.'
+            },
+            'te-IN': {
+                title: '🪨 మట్టీ రకాలు',
+                productsButton: '🛒 ఉత్పత్తులు చూడండి',
+                schemesButton: '📑 ప్రభుత్వ పథకాలు',
+                weatherButton: '🌦️ వాతావరణ అంచనా',
+                soilButton: '🪨 మట్టీ రకాలు',
+                tipsButton: '💡 వ్యవసాయ సూచనలు',
+                cartButton: '🛍️ కార్ట్',
+                contactButton: '📞 సంప్రదించండి',
+                closeButton: 'మూసివేయండి',
+                propertiesLabel: 'లక్షణాలు',
+                propertiesButton: 'లక్షణాలను చదవండి',
+                cropsButton: 'అనువైన పంటలు',
+                backButton: '← వెనక్కి',
+                instructions: 'మట్టీ రకాల పేజీకి స్వాగతం. వివిధ మట Ditty: మట్టీ రకాలను బ్రౌజ్ చేయండి మరియు వివరాలను సైడ్‌బార్‌లో చూడటానికి ఒక మట్టీ రకంపై క్లిక్ చేయండి. ఇతర విభాగాలకు నావిగేట్ చేయడానికి మెనుని ఉపయోగించండి.'
+            }
+        };
+
+        const soils = [
+            {
+                type: selectedLanguage === 'te-IN' ? 'బంకమట్టి' : 'Clay Soil',
+                image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449',
+                properties: selectedLanguage === 'te-IN' ? 'అధిక నీటి నిల్వ సామర్థ్యం' : 'High water retention',
+                crops: selectedLanguage === 'te-IN' ? 'వరి, గోధుమ' : 'Rice, Wheat'
+            },
+            {
+                type: selectedLanguage === 'te-IN' ? 'ఇసుక మట్టి' : 'Sandy Soil',
+                image: 'https://images.unsplash.com/photo-1592982538443-2e1c587159d9',
+                properties: selectedLanguage === 'te-IN' ? 'త్వరిత డ్రైనేజ్' : 'Quick drainage',
+                crops: selectedLanguage === 'te-IN' ? 'క్యారెట్, బంగాళదుంప' : 'Carrot, Potato'
+            },
+            {
+                type: selectedLanguage === 'te-IN' ? 'లోమీ మట్టి' : 'Loamy Soil',
+                image: 'https://images.unsplash.com/photo-1500595046743-ddf4d3d753fd',
+                properties: selectedLanguage === 'te-IN' ? 'సమతుల్య నీరు, పోషకాలు' : 'Balanced water and nutrients',
+                crops: selectedLanguage === 'te-IN' ? 'మొక్కజొన్న, టమోటా' : 'Maize, Tomato'
+            },
+            {
+                type: selectedLanguage === 'te-IN' ? 'సిల్టీ మట్టి' : 'Silty Soil',
+                image: 'https://images.unsplash.com/photo-1515150144380-b plug-in suitable image here',
+                properties: selectedLanguage === 'te-IN' ? 'మృదువైన ఆకృతి, మంచి నీటి నిల్వ' : 'Smooth texture, good water retention',
+                crops: selectedLanguage === 'te-IN' ? 'పాలకూర, బఠానీ' : 'Spinach, Peas'
+            },
+            {
+                type: selectedLanguage === 'te-IN' ? 'పీటీ మట్టి' : 'Peaty Soil',
+                image: 'https://images.unsplash.com/photo-1515150144380-b plug-in suitable image here',
+                properties: selectedLanguage === 'te-IN' ? 'అధిక సేంద్రియ పదార్థం, ఆమ్ల స్వభావం' : 'High organic matter, acidic nature',
+                crops: selectedLanguage === 'te-IN' ? 'బ్లూబెర్రీ, బంగాళదుంప' : 'Blueberry, Potato'
+            },
+            {
+                type: selectedLanguage === 'te-IN' ? 'చాకీ మట్టి' : 'Chalky Soil',
+                image: 'https://images.unsplash.com/photo-1515150144380-b plug-in suitable image here',
+                properties: selectedLanguage === 'te-IN' ? 'క్షార స్వభావం, రాతి ఆకృతి' : 'Alkaline nature, stony texture',
+                crops: selectedLanguage === 'te-IN' ? 'క్యాబేజీ, బీట్‌రూట్' : 'Cabbage, Beetroot'
+            }
+        ];
+
+        function applyTranslations() {
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            document.getElementById('title').innerText = text.title;
+            document.getElementById('close-details-btn').innerText = text.closeButton;
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons[0].innerText = text.productsButton;
+            buttons[1].innerText = text.schemesButton;
+            buttons[2].innerText = text.weatherButton;
+            buttons[3].innerText = text.soilButton;
+            buttons[4].innerText = text.tipsButton;
+            buttons[5].innerText = text.cartButton;
+            buttons[6].innerText = text.contactButton;
+            soils.forEach((item, index) => {
+                document.getElementById(`soil-${index}-name`).innerText = item.type;
+            });
+        }
+
+        function goToPage(page) {
+            stopVoiceOver();
+            window.location.href = `${page}.html?lang=${selectedLanguage}`;
+        }
+
+        function goToMainMenu() {
+            stopVoiceOver();
+            window.location.href = `mainmenu.html?lang=${selectedLanguage}`;
+        }
+
+        function speakInstructions() {
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const utterance = new SpeechSynthesisUtterance(text.instructions);
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopVoiceOver() {
+            window.speechSynthesis.cancel();
+        }
+
+        function toggleMenu() {
+            stopVoiceOver();
+            const menu = document.querySelector('.menu-container');
+            const content = document.querySelector('.content-container');
+            menu.classList.toggle('hidden');
+            content.classList.toggle('menu-hidden');
+            if (!menu.classList.contains('hidden')) {
+                speakInstructions();
+            }
+        }
+
+        function speakProperties(index) {
+            stopVoiceOver();
+            const item = soils[index];
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const utterance = new SpeechSynthesisUtterance(
+                selectedLanguage === 'te-IN'
+                    ? `${text.propertiesLabel}: ${item.properties}`
+                    : `${text.propertiesLabel}: ${item.properties}`
+            );
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakCrops(index) {
+            stopVoiceOver();
+            const item = soils[index];
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const utterance = new SpeechSynthesisUtterance(
+                selectedLanguage === 'te-IN'
+                    ? `${text.cropsButton}: ${item.crops}`
+                    : `${text.cropsButton}: ${item.crops}`
+            );
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function showItemDetails(index) {
+            stopVoiceOver();
+            const item = soils[index];
+            const text = translations[selectedLanguage] || translations['en-IN'];
+            const details = document.querySelector('.item-details');
+            const content = document.querySelector('#item-details-content');
+            content.innerHTML = `
+                <img src="${item.image}" alt="${item.type}">
+                <h2>${item.type}</h2>
+                <p><strong>${text.propertiesLabel}:</strong> ${item.properties}</p>
+                <p><strong>${text.cropsButton}:</strong> ${item.crops}</p>
+                <button onclick="speakProperties(${index})">${text.propertiesButton}</button>
+                <button onclick="speakCrops(${index})">${text.cropsButton}</button>
+            `;
+            document.querySelector('.menu-container').classList.add('hidden');
+            document.querySelector('.content-container').classList.add('menu-hidden');
+            details.classList.add('open');
+            const utterance = new SpeechSynthesisUtterance(
+                selectedLanguage === 'te-IN'
+                    ? `ఎంచుకున్న మట్టీ రకం: ${item.type}. ${text.propertiesLabel}: ${item.properties}. ${text.cropsButton}: ${item.crops}`
+                    : `Selected soil type: ${item.type}. ${text.propertiesLabel}: ${item.properties}. ${text.cropsButton}: ${item.crops}`
+            );
+            utterance.lang = selectedLanguage;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function closeItemDetails() {
+            stopVoiceOver();
+            document.querySelector('.item-details').classList.remove('open');
+            document.querySelector('.menu-container').classList.remove('hidden');
+            document.querySelector('.content-container').classList.remove('menu-hidden');
+            speakInstructions();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTranslations();
+            speakInstructions();
+
+            document.querySelectorAll('.nav-btn').forEach(button => {
+                button.addEventListener('click', stopVoiceOver);
+            });
+
+            document.querySelectorAll('.item-card').forEach(card => {
+                card.addEventListener('click', stopVoiceOver);
+            });
+        });
+
+        window.addEventListener('beforeunload', stopVoiceOver);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'933eefa89c2abcce',t:'MTc0NTI2MDA1My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body>
+</html>
